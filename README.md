@@ -1,5 +1,7 @@
 # Módulo de pedidos — Integración continua
 
+[![CI](https://github.com/mubarackia9-dot/pedidos-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/mubarackia9-dot/pedidos-ci/actions/workflows/ci.yml)
+
 Parte mínima del sistema de gestión de pedidos y despachos: calcula el total de un
 pedido con descuentos y valida existencias. Sirve como base para demostrar control
 de versiones, pruebas automatizadas y un entorno reproducible con Docker.
@@ -13,7 +15,9 @@ pedidos-ci/
 ├── pedidos/pedido.py        Lógica del pedido
 ├── pedidos/config.py        Configuración por ambiente (variables de entorno)
 ├── Dockerfile               Imagen que corre las pruebas
-├── Jenkinsfile              Pipeline de integración continua
+├── Jenkinsfile              Pipeline de integración continua (Jenkins local)
+├── .github/workflows/ci.yml Pipeline en la nube (GitHub Actions)
+├── ci/resumen_pruebas.py    Resumen de pruebas para GitHub Actions
 ├── jenkins/                 Servidor Jenkins en Docker (Dockerfile, compose, plugins)
 ├── requirements.txt         Dependencias (pytest, pytest-cov)
 ├── .env.example             Plantilla de variables; el .env real no se sube
@@ -59,6 +63,17 @@ Etapas del pipeline, en cada rama:
 2. **Construir imagen**: `docker build -t pedidos-ci:<commit> .`
 3. **Pruebas en contenedor**: `pytest` con reporte JUnit y cobertura.
 4. **Publicar imagen** (solo `main`): etiqueta la imagen aprobada como `latest`.
+
+## Integración continua en la nube con GitHub Actions
+
+El archivo `.github/workflows/ci.yml` se ejecuta en los servidores de GitHub
+en cada push y en cada pull request hacia `develop` o `main`:
+
+1. **Pruebas** en Python 3.12 y 3.13, con cobertura mínima del 90 %.
+2. **Imagen Docker**: construye la imagen y ejecuta las pruebas dentro del contenedor.
+
+Las ramas `develop` y `main` están protegidas: solo reciben cambios por pull
+request y con todas las verificaciones en verde.
 
 Ramas: `main` (producción), `develop` (integración), `feature/*` (funcionalidades),
 `hotfix/*` (correcciones urgentes). Las versiones se marcan con etiquetas (`v1.0`).
